@@ -1,0 +1,5 @@
+# User configurable Oracle host specific parameters
+---
+oracle_user: oracle
+oracle_sid: NTAP
+oracle_home: /u01/app/oracle/product/21.0.0/NTAP

@@ -1,0 +1,38 @@
+######################################################################
+######  Oracle DB bkup on GCNV user configuration variables     ######
+###### Consolidate all variables from GCNV, linux and oracle    ######
+######                      AJC 01/23/2026                      ######
+######################################################################
+
+############################################
+### ONTAP/GCNV specific config variables ###
+############################################
+
+# GCNV credential
+key_file: /home/admin/google-cloud-sdk/service_key.json
+
+# Cloned DB volumes from standby DB
+project_id: cvs-pm-host-1p
+location: us-east4
+protocol: nfsv3
+data_vols:
+  - "{{ groups.ora_prod[0] }}-u01"
+  - "{{ groups.ora_prod[0] }}-u02"
+  - "{{ groups.ora_prod[0] }}-u03"
+
+nfs_lifs:
+  - 10.165.128.242
+  - 10.165.128.242
+  - 10.165.128.242
+
+nfs_client: 0.0.0.0/0
+
+############################################
+### Linux env specific config variables ####
+############################################
+
+
+############################################
+### Oracle env specific config variables ###
+############################################
+

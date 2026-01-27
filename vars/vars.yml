@@ -8,16 +8,23 @@
 ### ONTAP/GCNV specific config variables ###
 ############################################
 
-# GCNV credential
+# GCNV configuration
 key_file: /home/admin/google-cloud-sdk/service_key.json
-
-# Cloned DB volumes from standby DB
 project_id: cvs-pm-host-1p
-location: us-east4
+location: us-east4-b
+region: us-east4
 protocol: nfsv3
+bkup_vault: ora-vault
+vault_type: in-region
+
+
+# DB volumes 
 data_vols:
   - "{{ groups.ora_prod[0] }}-u01"
   - "{{ groups.ora_prod[0] }}-u02"
+  - "{{ groups.ora_prod[0] }}-u03"
+
+logs_vols:
   - "{{ groups.ora_prod[0] }}-u03"
 
 nfs_lifs:

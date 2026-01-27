@@ -7,22 +7,38 @@
       include_tasks: gcp_open_conn.yml
       tags:
         - gcp_open_conn
-        - gcp_snap_del
-        - gcp_snap_snap
+        - gcp_snap_data
+        - gcp_snap_logs
+        - gcp_bkup_vault
+        - gcp_ora_bkup
+
+    - name: Taks app consistent snapshots for DB volumes
+      include_tasks: gcp_vol_snapshot.yml
+      when: bkup_type == "snapshot"
+      tags:
+        - gcp_snap_data
+        - gcp_snap_logs
         - gcp_snapshot_snap
-        - gcp_vols_fact
-        - gcp_snapshot_clone
 
-    - name: Set facts for DB volumes
-      include_tasks: gcp_vol_setfact.yml
+    - name: Taks app consistent backup for DB volumes
+      include_tasks: gcp_vol_bk2vault.yml
+      when: bkup_type == "vault"
       tags:
-        - gcp_vols_fact
-        - gcp_snapshot_clone
+        - gcp_bkup_vault
+        - gcp_ora_bkup
+        - gcp_ora_bkup2vault
 
-    - name: Clone DB volumes from snapshots
-      include_tasks: gcp_vol_snapclone.yml
-      tags:
-        - gcp_snapshot_clone
+
+#    - name: Set facts for DB volumes
+#      include_tasks: gcp_vol_setfact.yml
+#      tags:
+#        - gcp_vols_fact
+#        - gcp_snapshot_clone
+
+#    - name: Clone DB volumes from snapshots
+#      include_tasks: gcp_vol_snapclone.yml
+#      tags:
+#        - gcp_snapshot_clone
 
 
 # ----------------------------------------------------------------------------------------------------------------------

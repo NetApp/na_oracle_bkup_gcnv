@@ -1,0 +1,99 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Take GCP DB volumes vault backup with defined interval 
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Check if an existing backup vault {{ bkup_vault }} exist
+      command: >
+        gcloud netapp backup-vaults list 
+          --project={{ project_id }}
+          --location={{ region }}
+          --format="value(name)"
+      register: vault_list_raw
+      failed_when: false
+      changed_when: false
+      tags:
+        - gcp_bkup_vault
+
+    - name: debug
+      debug:
+        var: vault_list_raw.stdout_lines
+      tags:
+        - gcp_bkup_vault
+
+    - name: Check if {{ bkup_vault }} is in the list
+      set_fact:
+        vault_found: >-
+          {{
+            bkup_vault in vault_list_raw.stdout_lines
+            if vault_list_raw.stdout_lines
+            else false
+          }}
+      tags:
+        - gcp_bkup_vault
+
+    - name: Create backup vault, if not exist
+      command: >
+        gcloud netapp backup-vaults create {{ bkup_vault }}
+          --project={{ project_id }}
+          --location={{ region }}
+          --labels=database=oracle
+      when: not vault_found
+      tags:
+        - gcp_bkup_vault
+
+    - name: Assign DB volumes to backup vault
+      command: >
+        gcloud netapp volumes update {{ item }}
+          --project={{ project_id }}
+          --location={{ location }}
+          --backup-config=backup-vault=projects/{{ project_id }}/locations/{{ region }}/backupVaults/{{ bkup_vault }}
+      with_items:
+        - "{{ data_vols }}"
+      when: not vault_found
+      tags:
+        - gcp_vault_vols
+
+    - name: Obtain current date, time
+      debug:
+        var: ansible_date_time
+      tags:
+        - gcp_ora_bkup
+
+    - name: Take a vault bkup of all DB volumes in sequence
+      command: >
+        gcloud netapp backup-vaults backups create {{ bkup_frequency }}-bkup-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
+          --project={{ project_id }}
+          --location={{ region }}
+          --backup-vault={{ bkup_vault }}
+          --source-volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
+          --labels=database=oracle
+      with_items:
+        - "{{ data_vols }}"
+      when: bkup_frequency == "weekly" and bkup_type == "vault"
+      tags:
+        - gcp_ora_bkup
+
+    - name: Take a vault bkup of DB log volumes in sequence
+      command: >
+        gcloud netapp backup-vaults backups create {{ bkup_frequency }}-bkup-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
+          --project={{ project_id }}
+          --location={{ region }}
+          --backup-vault={{ bkup_vault }}
+          --source-volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
+          --labels=database=oracle
+      with_items:
+        - "{{ logs_vols }}"
+      when: bkup_frequency == "daily" and bkup_type == "vault"
+      tags:
+        - gcp_ora_bkup
+
+
+#    - name: Pause to allow snapshots to complete
+#      ansible.builtin.pause:
+#        seconds: 25 
+
+  tags:
+    - gcp_ora_bkup2vault
+      
+# ----------------------------------------------------------------------------------------------------------------------

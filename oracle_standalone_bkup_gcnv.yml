@@ -12,23 +12,36 @@
         name: oracle
         tasks_from: ora_presnap.yml
   tags:
-    - ora_stdby_presnap
+    - ora_prod_presnap
 
-- name: Delete expired snapshot and take a new volume snapshot
+- name: Take a new volume snapshot and manage snapshots retention
   hosts: gcp
-  gather_facts: False
+  gather_facts: True
   vars_files:
     - roles/ontap/defaults/main.yml
   tasks:
-    - name: Call gcp volumes snapshot tasks block
+    - name: Execute ontap role for GCP
       include_role:
         name: ontap
-        tasks_from: gcp_vol_snapshot.yml
+      when: bkup_type == "snapshot"
   tags:
-    - gcp_vols_snapshot
+    - gcp_vols_snap
+
+- name: Take a new volume vault bkup and manage bkups retention
+  hosts: gcp
+  gather_facts: True
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Execute ontap role for GCP
+      include_role:
+        name: ontap
+      when: bkup_type == "vault"
+  tags:
+    - gcp_vols_vault
 
 - name: End Oracle backup mode after snapshot
-  hosts: ora_stdby
+  hosts: ora_prod
   gather_facts: True
   vars_files:
     - roles/oracle/defaults/main.yml
@@ -40,4 +53,4 @@
         name: oracle
         tasks_from: ora_postsnap.yml
   tags:
-    - ora_stdby_postsnap
+    - ora_prod_postsnap

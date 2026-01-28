@@ -61,8 +61,8 @@
         - gcp_ora_bkup
 
     - name: Take a vault bkup of all DB volumes in sequence
-      command: >
-        gcloud netapp backup-vaults backups create {{ bkup_frequency }}-bkup-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
+      command: >-
+        gcloud netapp backup-vaults backups create bkup-{{ bkup_frequency }}-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
           --project={{ project_id }}
           --location={{ region }}
           --backup-vault={{ bkup_vault }}
@@ -75,8 +75,8 @@
         - gcp_ora_bkup
 
     - name: Take a vault bkup of DB log volumes in sequence
-      command: >
-        gcloud netapp backup-vaults backups create {{ bkup_frequency }}-bkup-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
+      command: >-
+        gcloud netapp backup-vaults backups create bkup-{{ bkup_frequency }}-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
           --project={{ project_id }}
           --location={{ region }}
           --backup-vault={{ bkup_vault }}
@@ -87,11 +87,6 @@
       when: bkup_frequency == "daily" and bkup_type == "vault"
       tags:
         - gcp_ora_bkup
-
-
-#    - name: Pause to allow snapshots to complete
-#      ansible.builtin.pause:
-#        seconds: 25 
 
   tags:
     - gcp_ora_bkup2vault

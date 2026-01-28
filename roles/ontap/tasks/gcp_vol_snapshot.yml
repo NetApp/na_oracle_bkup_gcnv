@@ -8,12 +8,12 @@
         var: ansible_date_time
 
     - name: Take a snapshot of all DB data volumes in sequence
-      command: >
-        gcloud netapp volumes snapshots create snap-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }} --project={{ project_id }} --location={{ location }} --volume={{ item }}
-        --project={{ project_id }}
-        --location={{ location }}
-        --volume={{ item }}
-        --async
+      command: >-
+        gcloud netapp volumes snapshots create snap-{{ bkup_frequency }}-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }} 
+          --project={{ project_id }}
+          --location={{ location }}
+          --volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
+          --async
       with_items:
         - "{{ data_vols }}"
       when: bkup_frequency == "daily" and bkup_type == "snapshot"
@@ -21,30 +21,17 @@
         - gcp_snap_data
 
     - name: Take a snapshot of all DB logs volumes in sequence
-      command: >
-        gcloud netapp volumes snapshots create snap-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }} --project={{ project_id }} --location={{ location }} --volume={{ item }}
-        --project={{ project_id }}
-        --location={{ location }}
-        --volume={{ item }}
-        --async
+      command: >-
+        gcloud netapp volumes snapshots create snap-{{ bkup_frequency }}-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }} 
+          --project={{ project_id }} 
+          --location={{ location }} 
+          --volume={{ item }} 
+          --async
       with_items:
         - "{{ logs_vols }}"
       when: bkup_frequency == "hourly" and bkup_type == "snapshot"
       tags:
         - gcp_snap_logs
-
-    - name: Take a vault bkup of all DB data volumes in sequence
-      command: >
-        gcloud netapp volumes snapshots create snapclone-{{ item }}-{{ clone_sid|lower }} --project={{ project_id }} --location={{ location }} --volume={{ item }}
-        --project={{ project_id }}
-        --location={{ location }}
-        --volume={{ item }}
-        --async
-      with_items:
-        - "{{ data_vols }}"
-      when: bkup_frequency == "weekly" and bkup_type == "vault"
-      tags:
-        - gcp_snap_vault
 
 #    - name: List an existing snapshot of all DB volumes in sequence if exist
 #      command: >
@@ -86,7 +73,7 @@
 
     - name: Pause to allow snapshots to complete
       ansible.builtin.pause:
-        seconds: 25 
+        seconds: 15 
 
   tags:
     - gcp_snapshot_snap

@@ -4,7 +4,7 @@
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Check if an existing backup vault {{ bkup_vault }} exist
-      command: >
+      command: >-
         gcloud netapp backup-vaults list 
           --project={{ project_id }}
           --location={{ region }}
@@ -33,7 +33,7 @@
         - gcp_bkup_vault
 
     - name: Create backup vault, if not exist
-      command: >
+      command: >-
         gcloud netapp backup-vaults create {{ bkup_vault }}
           --project={{ project_id }}
           --location={{ region }}
@@ -43,7 +43,7 @@
         - gcp_bkup_vault
 
     - name: Assign DB volumes to backup vault
-      command: >
+      command: >-
         gcloud netapp volumes update {{ item }}
           --project={{ project_id }}
           --location={{ location }}

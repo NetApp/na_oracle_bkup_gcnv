@@ -14,31 +14,15 @@
   tags:
     - ora_prod_presnap
 
-- name: Take a new volume snapshot and manage snapshots retention
+- name: Take a volume snapshot or vault backup 
   hosts: gcp
   gather_facts: True
   vars_files:
     - roles/ontap/defaults/main.yml
-  tasks:
-    - name: Execute ontap role for GCP
-      include_role:
-        name: ontap
-      when: bkup_type == "snapshot"
+  roles:
+    - ontap
   tags:
-    - gcp_vols_snap
-
-- name: Take a new volume vault bkup and manage bkups retention
-  hosts: gcp
-  gather_facts: True
-  vars_files:
-    - roles/ontap/defaults/main.yml
-  tasks:
-    - name: Execute ontap role for GCP
-      include_role:
-        name: ontap
-      when: bkup_type == "vault"
-  tags:
-    - gcp_vols_vault
+    - gcp_vols_bkup
 
 - name: End Oracle backup mode after snapshot
   hosts: ora_prod
@@ -54,3 +38,17 @@
         tasks_from: ora_postsnap.yml
   tags:
     - ora_prod_postsnap
+
+- name: Prune volume backup based on defined retention goals 
+  hosts: gcp
+  gather_facts: True
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call backup management tasks block
+      include_role:
+        name: ontap
+        tasks_from: gcp_bkup_mgmt.yml 
+  tags:
+    - gcp_bkup_mgmt
+

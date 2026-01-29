@@ -1,6 +1,6 @@
 ---
 # ----------------------------------------------------------------------------------------------------------------------
-# Take a snapshot when DB is in consistent state and create DB clone volumes for clone or clone refresh
+# Take a snapshot or vault backup when DB is in consistent state
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
     - name: Open a GCP connection via cli
@@ -9,10 +9,13 @@
         - gcp_open_conn
         - gcp_snap_data
         - gcp_snap_logs
+        - gcp_snapshot_snap
         - gcp_bkup_vault
+        - gcp_vault_vols
         - gcp_ora_bkup
+        - gcp_ora_bkup2vault
 
-    - name: Taks app consistent snapshots for DB volumes
+    - name: Take app consistent snapshots for DB volumes
       include_tasks: gcp_vol_snapshot.yml
       when: bkup_type == "snapshot"
       tags:
@@ -20,25 +23,13 @@
         - gcp_snap_logs
         - gcp_snapshot_snap
 
-    - name: Taks app consistent backup for DB volumes
+    - name: Take app consistent vault backups for DB volumes
       include_tasks: gcp_vol_bk2vault.yml
       when: bkup_type == "vault"
       tags:
         - gcp_bkup_vault
+        - gcp_vault_vols
         - gcp_ora_bkup
         - gcp_ora_bkup2vault
-
-
-#    - name: Set facts for DB volumes
-#      include_tasks: gcp_vol_setfact.yml
-#      tags:
-#        - gcp_vols_fact
-#        - gcp_snapshot_clone
-
-#    - name: Clone DB volumes from snapshots
-#      include_tasks: gcp_vol_snapclone.yml
-#      tags:
-#        - gcp_snapshot_clone
-
 
 # ----------------------------------------------------------------------------------------------------------------------

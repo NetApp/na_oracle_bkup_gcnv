@@ -12,7 +12,7 @@
         gcloud netapp volumes snapshots create snap-{{ bkup_frequency }}-{{ item }}-{{ ansible_date_time.iso8601_basic_short|lower }} 
           --project={{ project_id }}
           --location={{ location }}
-          --volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
+          --volume={{ item }}
           --async
       with_items:
         - "{{ data_vols }}"

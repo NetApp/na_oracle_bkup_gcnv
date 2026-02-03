@@ -1,0 +1,97 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Prune DB volume snapshots based on retention goal
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: List an existing snapshot of a DB volume in sequence if exist
+      command: >-
+        gcloud netapp volumes snapshots list 
+          --project={{ project_id }}
+          --location={{ location }}
+          --volume={{ outer_item }}
+          --format="value(name)"
+      register: snapshots
+      tags:
+        - gcp_snap_list
+
+    - name: Debug snapshot list
+      debug:
+        var: snapshots.stdout_lines
+      tags:
+        - gcp_snap_list
+
+    - name: Parse snapshots
+      set_fact:
+        daily_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | list | length }}"
+        hourly_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-hourly') | list | length }}"
+
+    - name: Define daily snapshots
+      set_fact:
+        daily_snapshot_raw: >-
+          {%- set result = [] -%}
+          {%- if snapshots is defined and snapshots.stdout_lines is defined -%}
+            {%- for line in snapshots.stdout_lines -%}
+              {%- if 'snap-daily' in line -%}
+                {%- set _ = result.append(line) -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {{ result }}
+
+#        daily_snapshot_raw: >-
+#          {%- if snapshots.stdout_lines is string -%}
+#            {%- set lines = snapshots.stdout_lines.split('\n') -%}
+#          {%- else -%}
+#            {%- set lines = snapshots.stdout_lines | list -%}
+#          {%- endif -%}
+#          {{ lines | select('search', 'snap-daily') | list }}
+
+    - name: Debug daily snapshot
+      debug:
+        var: "{{ daily_snapshot_raw }}"
+
+    - name: Debug snapshot count
+      debug:
+        msg: 
+          - "Volume {{ outer_item }} has {{ daily_snapshot_count }} daily snapshots"
+          - "Volume {{ outer_item }} has {{ hourly_snapshot_count }} hourly snapshots"
+ 
+    - name: Check if cleanup is needed
+      set_fact:
+        cleanup_needed_daily: "{{ daily_snapshot_count | int  > max_daily_snapshots | int }}"
+        cleanup_needed_hourly: "{{ hourly_snapshot_count | int > max_hourly_snapshots | int }}"
+        excess_count_daily: "{{ [0, (daily_snapshot_count | int - max_daily_snapshots | int)] | max }}"
+        excess_count_hourly: "{{ [0, (hourly_snapshot_count | int - max_hourly_snapshots | int)] | max }}"
+
+    - name: Deletion plan for daily snapshots, if cleanup needed 
+      debug:
+        msg: |
+          Volume: {{ outer_item }}
+          Total snapshots: {{ daily_snapshot_count }}
+          Will delete excess: {{ excess_count_daily }}
+      when: cleanup_needed_daily
+
+    - name: Deletion plan for hourly snapshots, if cleanup needed
+      debug:
+        msg: |
+          Volume: {{ outer_item }}
+          Total hourly snapshots: {{ hourly_snapshot_count }}
+          Will delete excess: {{ excess_count_daily }}
+      when: cleanup_needed_hourly
+
+    - name: Extract daily snapshots name for deletion
+      set_fact:
+        daily_snapshots_del_{{ outer_item }}: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | sort | list }}"
+#        daily_snapshots: "{{ snapshots.results | map(attribute='stdout_lines') | sum(start=[]) | select('search', 'snap_daily') | sort(attribute='createTime') }}"
+      when: cleanup_needed_daily
+
+    - name: debug
+      debug:
+        var: "daily_snapshots_del_{{ outer_item }}"
+      tags:
+        - gcp_snap_list
+
+  tags:
+    - gcp_snap_prune
+      
+# ----------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,25 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Process each volume to prune snapshots or vault backups based on retention goals
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Login to GCP with service key from cli
+      command: "gcloud auth activate-service-account --key-file {{ key_file }}"
+
+    - name: Process snapshots for each volume
+      include_tasks: gcp_process_vol.yml
+      loop: "{{ data_vols }}"
+      loop_control:
+        loop_var: outer_item
+        pause: 1
+#      when: bkup_type == "snapshot"
+
+#    - name: Process vault backup for each volume
+#      include_tasks: gcp_process_vol.yml
+#      loop: "{{ data_vols }}"
+#      loop_control:
+#        loop_var: outer_item
+#        pause: 1
+#      when: bkup_type == "vault"
+      
+# ----------------------------------------------------------------------------------------------------------------------

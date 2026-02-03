@@ -39,16 +39,16 @@
   tags:
     - ora_prod_postsnap
 
-- name: Prune volume backup based on defined retention goals 
+- name: Prune volume snapshot based on defined retention goals 
   hosts: gcp
   gather_facts: True
   vars_files:
     - roles/ontap/defaults/main.yml
   tasks:
-    - name: Call backup management tasks block
+    - name: Call snapshot management tasks block
       include_role:
         name: ontap
-        tasks_from: gcp_bkup_mgmt.yml 
+        tasks_from: gcp_snapshot_mgmt.yml 
   tags:
-    - gcp_bkup_mgmt
+    - gcp_snapshot_mgmt
 

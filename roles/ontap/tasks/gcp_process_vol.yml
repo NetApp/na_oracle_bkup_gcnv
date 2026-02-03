@@ -25,18 +25,18 @@
         daily_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | list | length }}"
         hourly_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-hourly') | list | length }}"
 
-    - name: Define daily snapshots
-      set_fact:
-        daily_snapshot_raw: >-
-          {%- set result = [] -%}
-          {%- if snapshots is defined and snapshots.stdout_lines is defined -%}
-            {%- for line in snapshots.stdout_lines -%}
-              {%- if 'snap-daily' in line -%}
-                {%- set _ = result.append(line) -%}
-              {%- endif -%}
-            {%- endfor -%}
-          {%- endif -%}
-          {{ result }}
+#    - name: Define daily snapshots
+#      set_fact:
+#        daily_snapshot_raw: >-
+#          {%- set result = [] -%}
+#          {%- if snapshots is defined and snapshots.stdout_lines is defined -%}
+#            {%- for line in snapshots.stdout_lines -%}
+#              {%- if 'snap-daily' in line -%}
+#                {%- set _ = result.append(line) -%}
+#              {%- endif -%}
+#            {%- endfor -%}
+#          {%- endif -%}
+#          {{ result }}
 
 #        daily_snapshot_raw: >-
 #          {%- if snapshots.stdout_lines is string -%}
@@ -46,9 +46,15 @@
 #          {%- endif -%}
 #          {{ lines | select('search', 'snap-daily') | list }}
 
+    - name: Convert snapshot lines into a list
+      set_fact:
+        daily_snapshot_raw_{{ vol_idx }}: "{{ daily_snapshot_raw | default([]) + [item | select('search', 'snap-daily')] }}"
+      loop:
+        - "{{ snapshots.stdout_lines }}"
+
     - name: Debug daily snapshot
       debug:
-        var: "{{ daily_snapshot_raw }}"
+        var: "daily_snapshot_raw_{{ vol_idx }}"
 
     - name: Debug snapshot count
       debug:
@@ -79,17 +85,27 @@
           Will delete excess: {{ excess_count_daily }}
       when: cleanup_needed_hourly
 
-    - name: Extract daily snapshots name for deletion
-      set_fact:
-        daily_snapshots_del_{{ outer_item }}: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | sort | list }}"
-#        daily_snapshots: "{{ snapshots.results | map(attribute='stdout_lines') | sum(start=[]) | select('search', 'snap_daily') | sort(attribute='createTime') }}"
+    - name: Get the excess snapshots
+      debug:
+        msg: "The excess {{ excess_count_daily }} snapshots are: {{ lookup('vars', 'daily_snapshot_raw_' ~ vol_idx)[:excess_count_daily | int] }}"
+#        msg: "The excess {{ excess_count_daily }} snapshots are: {{ (attribute(_context, 'daily_snapshot_raw_' ~ vol_idx)[:excess_count_daily]) }}" 
+#        msg: "The excess {{ excess_count_daily }} snapshots are: {{ (daily_snapshot_raw_{{ vol_idx }})[:excess_count_daily] }}" 
+#        msg: "The excess {{ excess_count_daily }} snapshots are: {{ daily_snapshot_raw_{{ vol_idx }} | slice(0, 1) | first }}" 
+#      loop:
+#        - "{{ snapshots.stdout_lines | select('search', 'snap-daily') | list | ansible.builtin.slice(0, excess_count_daily) | first }}"
       when: cleanup_needed_daily
 
-    - name: debug
-      debug:
-        var: "daily_snapshots_del_{{ outer_item }}"
-      tags:
-        - gcp_snap_list
+#    - name: Extract daily snapshots name for deletion
+#      set_fact:
+#        daily_snapshots_del_{{ outer_item }}: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | sort | list }}"
+#        daily_snapshots: "{{ snapshots.results | map(attribute='stdout_lines') | sum(start=[]) | select('search', 'snap_daily') | sort(attribute='createTime') }}"
+#      when: cleanup_needed_daily
+
+#    - name: debug
+#      debug:
+#        var: "daily_snapshots_del_{{ outer_item }}"
+#      tags:
+#        - gcp_snap_list
 
   tags:
     - gcp_snap_prune

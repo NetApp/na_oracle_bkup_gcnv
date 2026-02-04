@@ -68,8 +68,16 @@
           --backup-vault={{ bkup_vault }}
           --source-volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
           --labels=database=oracle
+          --async
       with_items:
         - "{{ data_vols }}"
+      when: bkup_frequency == "weekly" and bkup_type == "vault"
+      tags:
+        - gcp_ora_bkup
+
+    - name: Pause to allow vault backup to complete
+      ansible.builtin.pause:
+        minutes: 35
       when: bkup_frequency == "weekly" and bkup_type == "vault"
       tags:
         - gcp_ora_bkup
@@ -82,8 +90,16 @@
           --backup-vault={{ bkup_vault }}
           --source-volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
           --labels=database=oracle
+          --async
       with_items:
         - "{{ logs_vols }}"
+      when: bkup_frequency == "daily" and bkup_type == "vault"
+      tags:
+        - gcp_ora_bkup
+
+    - name: Pause to allow vault backup to complete
+      ansible.builtin.pause:
+        minutes: 10 
       when: bkup_frequency == "daily" and bkup_type == "vault"
       tags:
         - gcp_ora_bkup

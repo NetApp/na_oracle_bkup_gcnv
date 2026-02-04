@@ -49,6 +49,7 @@
       include_role:
         name: ontap
         tasks_from: gcp_snapshot_mgmt.yml 
+      when: bkup_type == "snapshot"
   tags:
     - gcp_snapshot_mgmt
 

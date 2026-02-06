@@ -71,7 +71,20 @@
           --async
       with_items:
         - "{{ data_vols }}"
-      when: bkup_frequency == "weekly" and bkup_type == "vault"
+      when: not vault_found
+      tags:
+        - gcp_ora_bkup
+
+    - name: List the existing vault backup when vault already exist
+      command: >-
+        gcloud netapp backup-vaults backups list
+          --project={{ project_id }}
+          --location={{ region }}
+          --backup-vault={{ bkup_vault }}
+          --source-volume=projects/{{ project_id }}/locations/{{ location }}/volumes/{{ item }}
+      with_items:
+        - "{{ data_vols }}"
+      when: not vault_found
       tags:
         - gcp_ora_bkup
 

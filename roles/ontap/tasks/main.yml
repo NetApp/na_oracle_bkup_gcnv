@@ -25,7 +25,7 @@
 
     - name: Take app consistent vault backups for DB volumes
       include_tasks: gcp_vol_bk2vault.yml
-      when: bkup_type == "vault"
+      when: bkup_type == "vault" and bkup_frequency == "weekly"
       tags:
         - gcp_bkup_vault
         - gcp_vault_vols

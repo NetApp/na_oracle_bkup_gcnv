@@ -56,14 +56,14 @@
     - name: Report cleanup status for daily snapshot after check against retention policy
       debug:
         msg:
-          - "Volume {{ outer_item }} has nothing to prune from daily snapshots"
-      when: not cleanup_needed_daily
+          - "Volume {{ outer_item }} daily snapshots exceeded retention limit and needs cleanup"
+      when: cleanup_needed_daily
 
     - name: Report cleanup status for hourly snapshot after check against retention policy
       debug:
         msg:
-          - "Volume {{ outer_item }} has nothing to prune from hourly snapshots"
-      when: not cleanup_needed_hourly
+          - "Volume {{ outer_item }} hourly snapshots exceeded retention limit and needs cleanup"
+      when: cleanup_needed_hourly
 
     - name: Deletion plan for daily snapshots, if cleanup needed 
       debug:
@@ -78,7 +78,7 @@
         msg: |
           Volume: {{ outer_item }}
           Total hourly snapshots: {{ hourly_snapshot_count }}
-          Will delete excess: {{ excess_count_daily }}
+          Will delete excess: {{ excess_count_hourly }}
       when: cleanup_needed_hourly
 
     - name: Get the excess daily snapshots

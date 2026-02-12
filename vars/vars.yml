@@ -14,7 +14,7 @@ project_id: cvs-pm-host-1p
 location: us-east4-b
 region: us-east4
 protocol: nfsv3
-bkup_vault: ora-vault
+bkup_vault: db-vault
 vault_type: in-region
 max_daily_snapshots: 7
 max_hourly_snapshots: 24

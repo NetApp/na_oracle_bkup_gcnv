@@ -14,29 +14,29 @@
       tags:
         - gcp_snap_list
 
-    - name: Debug snapshot list
+    - name: Debug {{ outer_item }} snapshot list
       debug:
         var: snapshots.stdout_lines
       tags:
         - gcp_snap_list
 
-    - name: Parse snapshots count
+    - name: Parse {{ outer_item }} snapshots count
       set_fact:
         daily_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-daily') | list | length }}"
         hourly_snapshot_count: "{{ snapshots.stdout_lines | select('search', 'snap-hourly') | list | length }}"
 
-    - name: Parse snapshots by backup frequency
+    - name: Parse {{ outer_item }} snapshots by backup frequency
       set_fact:
         daily_snapshot_raw_{{ vol_idx }}: "{{ item | select('search', 'snap-daily') | sort }}"
         hourly_snapshot_raw_{{ vol_idx }}: "{{ item | select('search', 'snap-hourly') | sort }}"
       loop:
         - "{{ snapshots.stdout_lines }}"
 
-    - name: list daily snapshot
+    - name: list {{ outer_item }} daily snapshot
       debug:
         var: "daily_snapshot_raw_{{ vol_idx }}"
 
-    - name: list hourly snapshot
+    - name: list {{ outer_item }} hourly snapshot
       debug:
         var: "hourly_snapshot_raw_{{ vol_idx }}"
 
@@ -53,19 +53,19 @@
         excess_count_daily: "{{ [0, (daily_snapshot_count | int - max_daily_snapshots | int)] | max }}"
         excess_count_hourly: "{{ [0, (hourly_snapshot_count | int - max_hourly_snapshots | int)] | max }}"
 
-    - name: Report cleanup status for daily snapshot after check against retention policy
+    - name: Report cleanup status for {{ outer_item }} daily snapshot after check against retention policy
       debug:
         msg:
           - "Volume {{ outer_item }} daily snapshots exceeded retention limit and needs cleanup"
       when: cleanup_needed_daily
 
-    - name: Report cleanup status for hourly snapshot after check against retention policy
+    - name: Report cleanup status for {{ outer_item }} hourly snapshot after check against retention policy
       debug:
         msg:
           - "Volume {{ outer_item }} hourly snapshots exceeded retention limit and needs cleanup"
       when: cleanup_needed_hourly
 
-    - name: Deletion plan for daily snapshots, if cleanup needed 
+    - name: Deletion plan for {{ outer_item }} daily snapshots, if cleanup needed 
       debug:
         msg: |
           Volume: {{ outer_item }}
@@ -73,7 +73,7 @@
           Will delete excess: {{ excess_count_daily }}
       when: cleanup_needed_daily
 
-    - name: Deletion plan for hourly snapshots, if cleanup needed
+    - name: Deletion plan for {{ outer_item }} hourly snapshots, if cleanup needed
       debug:
         msg: |
           Volume: {{ outer_item }}
@@ -81,41 +81,41 @@
           Will delete excess: {{ excess_count_hourly }}
       when: cleanup_needed_hourly
 
-    - name: Get the excess daily snapshots
+    - name: Get the {{ outer_item }} excess daily snapshots
       debug:
         msg: "The excess {{ excess_count_daily }} daily snapshots are: {{ item }}"
       loop:
         - "{{ lookup('vars', 'daily_snapshot_raw_' ~ vol_idx)[:excess_count_daily | int] }}"
       when: cleanup_needed_daily
 
-    - name: Get the excess hourly snapshots
+    - name: Get the {{ outer_item }} excess hourly snapshots
       debug:
         msg: "The excess {{ excess_count_hourly }} hourly snapshots are: {{ item }}"
       loop:
         - "{{ lookup('vars', 'hourly_snapshot_raw_' ~ vol_idx)[:excess_count_hourly | int] }}"
       when: cleanup_needed_hourly
-
-    - name: Delete excess daily snapshots
+    
+    - name: Delete {{ outer_item }} excess daily snapshots
       command: >-
-        gcloud netapp volumes snapshots delete {{ item[0] | split('/') | last }}
+        gcloud netapp volumes snapshots delete {{ item }}
           --project={{ project_id }}
           --location={{ location }}
           --volume={{ outer_item }}
           --async
-      loop:
+      with_items:
         - "{{ lookup('vars', 'daily_snapshot_raw_' ~ vol_idx)[:excess_count_daily | int] }}"
       when: cleanup_needed_daily
       tags:
         - gcp_snap_del
 
-    - name: Delete excess hourly snapshots
+    - name: Delete {{ outer_item }} excess hourly snapshots
       command: >-
-        gcloud netapp volumes snapshots delete {{ item[0] | split('/') | last }}
+        gcloud netapp volumes snapshots delete {{ item }}
           --project={{ project_id }}
           --location={{ location }}
           --volume={{ outer_item }}
           --async
-      loop:
+      with_items:
         - "{{ lookup('vars', 'hourly_snapshot_raw_' ~ vol_idx)[:excess_count_hourly | int] }}"
       when: cleanup_needed_hourly
       tags:

@@ -1,0 +1,130 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Take GCP DB volumes vault backup with defined interval 
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Check if an existing backup vault {{ bkup_vault }} exist
+      command: >-
+        gcloud netapp backup-vaults list 
+          --project={{ project_id }}
+          --location={{ region }}
+          --format="value(name)"
+      register: vault_list_raw
+      failed_when: false
+      changed_when: false
+      tags:
+        - gcp_bkup_vault
+
+    - name: debug
+      debug:
+        var: vault_list_raw.stdout_lines
+      tags:
+        - gcp_bkup_vault
+
+    - name: Check if {{ bkup_vault }} is in the list
+      set_fact:
+        vault_found: >-
+          {{
+            bkup_vault in vault_list_raw.stdout_lines
+            if vault_list_raw.stdout_lines
+            else false
+          }}
+      tags:
+        - gcp_bkup_vault
+
+    - name: Create backup vault, if not exist
+      command: >-
+        gcloud netapp backup-vaults create {{ bkup_vault }}
+          --project={{ project_id }}
+          --location={{ region }}
+          --labels=database=oracle
+      when: not vault_found
+      tags:
+        - gcp_bkup_vault
+
+    - name: Assign DB volumes to backup vault
+      command: >-
+        gcloud netapp volumes update {{ item }}
+          --project={{ project_id }}
+          --location={{ location }}
+          --backup-config=backup-vault=projects/{{ project_id }}/locations/{{ region }}/backupVaults/{{ bkup_vault }}
+      with_items:
+        - "{{ data_vols }}"
+      when: not vault_found
+      tags:
+        - gcp_vault_vols
+
+    - name: List the existing vault backup when vault already exist
+      command: >-
+        gcloud netapp backup-vaults backups list
+          --project={{ project_id }}
+          --location={{ region }}
+          --backup-vault={{ bkup_vault }}
+          --format="value(name)"
+      register: bkup_list
+      when: vault_found
+      tags:
+        - gcp_bkup_list
+
+    - name: debug
+      debug:
+        var: bkup_list.stdout_lines
+      tags:
+        - gcp_bkup_list
+
+    - name: Purge the existing vault backups to reset the baseline
+      command: >-
+        gcloud netapp backup-vaults backups delete {{ item }}
+          --location={{ region }}
+      when: 
+        - vault_found 
+        - bkup_list.stdout_lines | length > 0
+        - bkup_frequency == "weekly"
+      loop:
+        "{{ bkup_list.stdout_lines | sort }}"
+      tags:
+        - gcp_bkup_del
+
+    - name: Obtain current date, time
+      debug:
+        var: ansible_date_time
+      tags:
+        - gcp_snap_bkup
+
+    - name: Create a vault backup for each volume from most recent volume snapshot
+      include_tasks: gcp_process_vol_vault.yml     
+      when: bkup_frequency == "weekly"
+      loop: "{{ data_vols }}"
+      loop_control:
+        index_var: vol_idx
+        loop_var: outer_item
+        pause: 1
+      tags:
+        - gcp_snap_bkup
+
+    - name: Create a vault backup for each volume from most recent volume snapshot
+      include_tasks: gcp_process_vol_vault.yml
+      when: bkup_frequency == "daily"
+      loop: "{{ data_vols }}"
+      loop_control:
+        index_var: vol_idx
+        loop_var: outer_item
+        pause: 1
+      tags:
+        - gcp_snap_bkup
+
+    - name: Create a vault backup for each volume from most recent volume snapshot
+      include_tasks: gcp_process_vol_vault.yml
+      when: bkup_frequency == "hourly"
+      loop: "{{ logs_vols }}"
+      loop_control:
+        index_var: vol_idx
+        loop_var: outer_item
+        pause: 1
+      tags:
+        - gcp_snap_bkup
+
+  tags:
+    - gcp_ora_bkup2vault
+      
+# ----------------------------------------------------------------------------------------------------------------------

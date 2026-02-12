@@ -12,8 +12,8 @@
         - gcp_snapshot_snap
         - gcp_bkup_vault
         - gcp_vault_vols
-        - gcp_ora_bkup
-        - gcp_ora_bkup2vault
+        - gcp_vol_bkup2vault
+        - gcp_snap_bkup2vault
 
     - name: Take app consistent snapshots for DB volumes
       include_tasks: gcp_vol_snapshot.yml
@@ -23,13 +23,21 @@
         - gcp_snap_logs
         - gcp_snapshot_snap
 
-    - name: Take app consistent vault backups for DB volumes
-      include_tasks: gcp_vol_bk2vault.yml
-      when: bkup_type == "vault" and bkup_frequency == "weekly"
+    - name: Take app consistent vault backups from DB volume snapshots
+      include_tasks: gcp_snap_bk2vault.yml
+      when: bkup_type == "vault" 
       tags:
         - gcp_bkup_vault
         - gcp_vault_vols
-        - gcp_ora_bkup
-        - gcp_ora_bkup2vault
+        - gcp_bkup_list
+        - gcp_bkup_del
+        - gcp_snap_bkup
+        - gcp_snap_bkup2vault
+
+    - name: Take app consistent vault backups from DB volumes
+      include_tasks: gcp_vol_bk2vault.yml
+      when: bkup_type == "volume"
+      tags:
+        - gcp_vol_bkup2vault
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -11,6 +11,7 @@
       include_role:
         name: oracle
         tasks_from: ora_presnap.yml
+      when: bkup_type == "snapshot"
   tags:
     - ora_prod_presnap
 
@@ -36,6 +37,7 @@
       include_role:
         name: oracle
         tasks_from: ora_postsnap.yml
+      when: bkup_type == "snapshot"
   tags:
     - ora_prod_postsnap
 

@@ -21,3 +21,26 @@
       tags:
         - ora_postsnap_sql
 
+    - name: Copy archivelog prune script to prod host
+      ansible.builtin.template:
+        src: ora_archivelog_prune.cmd
+        dest: "{{ tmp_dir }}/ora_archivelog_prune.cmd"
+      become: true
+      become_user: '{{ oracle_user }}'
+      when: bkup_frequency == "daily"
+      tags:
+        - ora_log_prune
+
+    - name: Prune archived log files over retention window
+      ansible.builtin.shell: |
+        export ORACLE_SID={{ oracle_sid }};export ORACLE_HOME={{ oracle_home }};export PATH=$ORACLE_HOME/bin:$PATH
+        rman target / nocatalog @{{ tmp_dir }}/ora_archivelog_prune.cmd
+        exit
+      become: true
+      become_user: '{{ oracle_user }}'
+      when: bkup_frequency == "daily"
+      tags:
+        - ora_log_prune
+
+
+

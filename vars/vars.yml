@@ -45,3 +45,6 @@ nfs_client: 0.0.0.0/0
 ### Oracle env specific config variables ###
 ############################################
 
+# The number of days archive logs to keep
+archivelog_keep: 7
+

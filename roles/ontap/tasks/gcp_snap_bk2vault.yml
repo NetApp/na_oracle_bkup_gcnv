@@ -72,18 +72,18 @@
       tags:
         - gcp_bkup_list
 
-    - name: Purge the existing vault backups to reset the baseline
-      command: >-
-        gcloud netapp backup-vaults backups delete {{ item }}
-          --location={{ region }}
-      when: 
-        - vault_found 
-        - bkup_list.stdout_lines | length > 0
-        - bkup_frequency == "weekly"
-      loop:
-        "{{ bkup_list.stdout_lines | sort }}"
-      tags:
-        - gcp_bkup_del
+#    - name: Purge the existing vault backups to reset the baseline
+#      command: >-
+#        gcloud netapp backup-vaults backups delete {{ item }}
+#          --location={{ region }}
+#      when: 
+#        - vault_found 
+#        - bkup_list.stdout_lines | length > 0
+#        - bkup_frequency == "weekly"
+#      loop:
+#        "{{ bkup_list.stdout_lines | sort }}"
+#      tags:
+#        - gcp_bkup_del
 
     - name: Obtain current date, time
       debug:

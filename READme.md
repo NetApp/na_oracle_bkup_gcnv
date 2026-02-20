@@ -1,6 +1,7 @@
 na_oracle_bkup_gcnv
 =========
 This Oracle database backup toolkit for Google Cloud NetApp Volumes provides an Ansible playbook to run automated database backup via snapshot or vault backup. It provides following functions:
+
 	Application-consistent snapshot of DB volumes on the daily and hourly interval
     Application-consistent vault backup of DB volumes on the weekly, daily, and/or hourly interval 
     Manage snapshots based on user desired retention window

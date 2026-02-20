@@ -1,8 +1,11 @@
-na_oracle_clone_gcnv
+na_oracle_bkup_gcnv
 =========
-The solution provides an Ansible-based automation toolkit for setting up, cloning, and refreshing Oracle clone databases from the physical standby database of Oracle Data Guard hosted in Google cloud on Google Cloud NetApp Volumes (GCNV) storage with ASM configuration.
+This Oracle database backup toolkit for Google Cloud NetApp Volumes provides an Ansible playbook to run automated database backup via snapshot or vault backup. It provides following functions:
+	Application-consistent snapshot of DB volumes on the daily and hourly interval
+    Application-consistent vault backup of DB volumes on the weekly, daily, and/or hourly interval 
+    Manage snapshots based on user desired retention window
  
-For detailed instructions, please refer to solutions document:https://docs.netapp.com/us-en/netapp-solutions/databases/automation_ora_clone_gcnv_asm.html
+For detailed instructions, please refer to solutions document:https://docs.netapp.com/us-en/netapp-solutions-databases/oracle/gcp-ora-gcnv-si-nfs.html
 
 License
 -------
@@ -21,10 +24,10 @@ Requirements
     xmltodict
     jmespath
 
-    ONTAP Cluster: 9.3-9.13
+    Google Cloud NetApp Volumes for Oracle database storage
 
-    Oracle Linux 7/8.2
-    RHEL 7/8
+    Oracle DB server deployed in the Google cloud Compute Engine VM
+    
 
 
 Tags Info

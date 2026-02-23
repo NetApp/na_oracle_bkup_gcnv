@@ -54,36 +54,15 @@
       tags:
         - gcp_vault_vols
 
-    - name: List the existing vault backup when vault already exist
-      command: >-
-        gcloud netapp backup-vaults backups list
-          --project={{ project_id }}
-          --location={{ region }}
-          --backup-vault={{ bkup_vault }}
-          --format="value(name)"
-      register: bkup_list
+    - name: Purge the existing vault backups to maintain the retention
+      include_tasks: gcp_del_vault_bkup.yml
       when: vault_found
+      loop: "{{ data_vols }}"
+      loop_control:
+        loop_var: outer_item
+        pause: 1
       tags:
-        - gcp_bkup_list
-
-    - name: debug
-      debug:
-        var: bkup_list.stdout_lines
-      tags:
-        - gcp_bkup_list
-
-#    - name: Purge the existing vault backups to reset the baseline
-#      command: >-
-#        gcloud netapp backup-vaults backups delete {{ item }}
-#          --location={{ region }}
-#      when: 
-#        - vault_found 
-#        - bkup_list.stdout_lines | length > 0
-#        - bkup_frequency == "weekly"
-#      loop:
-#        "{{ bkup_list.stdout_lines | sort }}"
-#      tags:
-#        - gcp_bkup_del
+        - gcp_vault_del
 
     - name: Obtain current date, time
       debug:
@@ -91,7 +70,7 @@
       tags:
         - gcp_snap_bkup
 
-    - name: Create a vault backup for each volume from most recent volume snapshot
+    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml     
       when: bkup_frequency == "weekly"
       loop: "{{ data_vols }}"
@@ -102,7 +81,7 @@
       tags:
         - gcp_snap_bkup
 
-    - name: Create a vault backup for each volume from most recent volume snapshot
+    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml
       when: bkup_frequency == "daily"
       loop: "{{ data_vols }}"
@@ -113,7 +92,7 @@
       tags:
         - gcp_snap_bkup
 
-    - name: Create a vault backup for each volume from most recent volume snapshot
+    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml
       when: bkup_frequency == "hourly"
       loop: "{{ logs_vols }}"

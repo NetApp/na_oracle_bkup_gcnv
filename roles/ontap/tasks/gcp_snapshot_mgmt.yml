@@ -14,12 +14,4 @@
         loop_var: outer_item
         pause: 1
 
-#    - name: Process vault backup for each volume
-#      include_tasks: gcp_process_vol_vault.yml
-#      loop: "{{ data_vols }}"
-#      loop_control:
-#        index_var: vol_idx 
-#        loop_var: outer_item 
-#        pause: 1
-      
 # ----------------------------------------------------------------------------------------------------------------------

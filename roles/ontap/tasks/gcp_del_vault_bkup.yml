@@ -3,7 +3,7 @@
 # Delete DB volumes vault backup to maintain retention target
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: List an existing vault bkup of the DB volume {{ outer_item }} if exist
+    - name: List existing vault bkup of the DB volume {{ outer_item }} if exist
       command: >-
         gcloud netapp backup-vaults backups list
           --project={{ project_id }}
@@ -13,13 +13,13 @@
           --filter="sourceVolume=projects/{{ project_no }}/locations/{{ location }}/volumes/{{ outer_item }}"
       register: vol_vault_bkup 
 
-    - name: Debug backup list for volume {{ outer_item }}
+    - name: Display all backups for volume {{ outer_item }}
       debug:
         var: vol_vault_bkup.stdout_lines
       tags:
         - gcp_bkup_list
 
-    - name: Debug the list of vault backup to purge for volume {{ outer_item }} with retention goal
+    - name: Retrieve the vault backups to purge for volume {{ outer_item }} with retention goal
       debug:
         msg: "{{ (vol_vault_bkup.stdout_lines | sort)[:-(max_vault_bkups|int)] }}"
 

@@ -70,36 +70,36 @@
       tags:
         - gcp_snap_bkup
 
-    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
+    - name: Create a weekly vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml     
       when: bkup_frequency == "weekly"
       loop: "{{ data_vols }}"
       loop_control:
         index_var: vol_idx
         loop_var: outer_item
-        pause: 1
+        pause: 1 
       tags:
         - gcp_snap_bkup
 
-    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
+    - name: Create a daily vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml
       when: bkup_frequency == "daily"
       loop: "{{ data_vols }}"
       loop_control:
         index_var: vol_idx
         loop_var: outer_item
-        pause: 1
+        pause: 1 
       tags:
         - gcp_snap_bkup
 
-    - name: Create a {{ bkup_frequency }} vault backup for each volume from most recent volume snapshot
+    - name: Create a hourly vault backup for each volume from most recent volume snapshot
       include_tasks: gcp_process_vol_vault.yml
       when: bkup_frequency == "hourly"
       loop: "{{ logs_vols }}"
       loop_control:
         index_var: vol_idx
         loop_var: outer_item
-        pause: 1
+        pause: 1 
       tags:
         - gcp_snap_bkup
 

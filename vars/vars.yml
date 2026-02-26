@@ -8,7 +8,7 @@
 ### ONTAP/GCNV specific config variables ###
 ############################################
 
-# GCNV configuration
+# GCNV configuration, project_no - a numeric format of project_id
 key_file: /home/admin/google-cloud-sdk/service_key.json
 project_id: cvs-pm-host-1p
 project_no: 565676753309

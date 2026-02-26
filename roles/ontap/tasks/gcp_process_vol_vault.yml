@@ -3,7 +3,7 @@
 # Create DB volumes vault backup from most recent volume snapshot
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: List an existing snapshot of a DB volume in sequence if exist
+    - name: List existing snapshots of DB volume {{ outer_item }} if exist
       command: >-
         gcloud netapp volumes snapshots list 
           --project={{ project_id }}
@@ -12,13 +12,13 @@
           --format="value(name)"
       register: snapshots
 
-    - name: Debug last snapshot 
+    - name: Retrieve the last or most recent snapshot 
       debug:
         var: snapshots.stdout_lines | sort | last
 
-    - name: Take a vault bkup of DB volume from most recent snapshot
+    - name: Take a vault bkup of DB volume {{ outer_item }} from most recent snapshot
       command: >-
-        gcloud netapp backup-vaults backups create bkup-{{ bkup_frequency }}-{{ outer_item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
+        gcloud netapp backup-vaults backups create bkup-{{ outer_item }}-{{ ansible_date_time.iso8601_basic_short|lower }}
           --project={{ project_id }}
           --location={{ region }}
           --backup-vault={{ bkup_vault }}
